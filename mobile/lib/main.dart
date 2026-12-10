@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
@@ -30,30 +31,35 @@ void main() async {
   await dotenv.load(fileName: ".env");
   await SupabaseClientHelper.initialize();
   await _loadNotificationPreferences();
-  await AppNotificationService.instance.initialize(
-    onNotificationTap: _handleNotificationTap,
-    router: appRouter,
-  );
-  await QueueNotificationService.instance.initialize();
-  await AslTfliteService().initialize();
-  ChatNotificationService.instance.initialize();
-  await AuthDeepLinkService.instance.initialize(
-    onAuthSession: (isPasswordRecovery) async {
-      if (isPasswordRecovery) {
-        appRouter.go('/reset-password');
-        return;
-      }
-      final viewModel = ProfileViewModel();
-      final destination = await viewModel.authenticatedDestination();
-      viewModel.dispose();
-      appRouter.go(destination);
-    },
-  );
-  await VenueSessionService.instance.restore();
-  // Venue alert services: notifications keep flowing while the app is in the
-  // background or its task is swiped away. Enabled by default for now.
-  AnnouncementNotificationService.instance.start();
-  PublicAnnouncementCaptureService.instance.start();
+  // Local notifications, background services and deep links have no web
+  // implementations — skip them on web so the web demo can boot (mobile
+  // behaviour unchanged).
+  if (!kIsWeb) {
+    await AppNotificationService.instance.initialize(
+      onNotificationTap: _handleNotificationTap,
+      router: appRouter,
+    );
+    await QueueNotificationService.instance.initialize();
+    await AslTfliteService().initialize();
+    ChatNotificationService.instance.initialize();
+    await AuthDeepLinkService.instance.initialize(
+      onAuthSession: (isPasswordRecovery) async {
+        if (isPasswordRecovery) {
+          appRouter.go('/reset-password');
+          return;
+        }
+        final viewModel = ProfileViewModel();
+        final destination = await viewModel.authenticatedDestination();
+        viewModel.dispose();
+        appRouter.go(destination);
+      },
+    );
+    await VenueSessionService.instance.restore();
+    // Venue alert services: notifications keep flowing while the app is in the
+    // background or its task is swiped away. Enabled by default for now.
+    AnnouncementNotificationService.instance.start();
+    PublicAnnouncementCaptureService.instance.start();
+  }
   runApp(const TravelEaseApp());
 }
 
