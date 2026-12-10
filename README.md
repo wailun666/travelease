@@ -41,4 +41,4 @@ flutter run
 
 ## Live demo
 
-- https://travelease.vercel.app
+- https://travelease-sepia.vercel.app
