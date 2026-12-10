@@ -32,6 +32,11 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // R8 strips classes needed by the native reflection-based libs
+            // (hand_landmarker/JNI, tflite FFI, WebRTC) and the app crashes on
+            // launch; disable minification for this demo APK.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
